@@ -2,7 +2,46 @@
 
 # Capture a region, the active window, or the focused output with grim.
 
+set -o pipefail
+
 mode=${1:-region}
+action=${2:-capture}
+
+notify() {
+  command -v notify-send >/dev/null 2>&1 &&
+    notify-send "Screenshot" "$1"
+}
+
+if [[ $action != capture && $action != edit ]]; then
+  echo "Invalid screenshot action: $action" >&2
+  exit 2
+fi
+
+if [[ $action == edit || $mode == clipboard ]]; then
+  if ! command -v satty >/dev/null 2>&1; then
+    notify "Missing dependency: satty"
+    exit 1
+  fi
+fi
+
+# Open an existing clipboard image.
+if [[ $mode == clipboard ]]; then
+  types=$(wl-paste --list-types 2>/dev/null) || exit 1
+
+  for mime in image/png image/jpeg image/webp image/bmp image/tiff; do
+    if grep -Fxq "$mime" <<<"$types"; then
+      if [[ $mime == image/png ]]; then
+        wl-paste --type "$mime" | satty -f -
+      else
+        wl-paste --type "$mime" | magick - png:- | satty -f -
+      fi
+      exit $?
+    fi
+  done
+
+  notify "No supported image on clipboard"
+  exit 1
+fi
 
 for program in grim jq; do
   if ! command -v "$program" >/dev/null 2>&1; then
@@ -42,17 +81,23 @@ case "$mode" in
     selection=$(hyprctl monitors -j | jq -r "$monitor_geometry .[] | select(.focused == true) | format_geo")
     ;;
   *)
-    printf 'Usage: %s [region|window|output]\n' "${0##*/}" >&2
+    printf 'Usage: %s [region|window|output|clipboard] [capture|edit]\n' "${0##*/}" >&2
     exit 2
     ;;
 esac
 
 [[ -n $selection ]] || exit 0
+
+# Send the capture directly to Satty without saving the original.
+if [[ $action == edit ]]; then
+  grim -g "$selection" - | satty -f -
+  exit $?
+fi
 filepath="$output_dir/screenshot-$(date +'%Y-%m-%d_%H-%M-%S').png"
 grim -g "$selection" "$filepath" || exit 1
 
 if command -v wl-copy >/dev/null 2>&1; then
-  wl-copy <"$filepath"
+  wl-copy --type image/png <"$filepath"
   message="Saved to file and clipboard"
 else
   message="Saved to file"

@@ -215,6 +215,20 @@ described_bind("SHIFT + PRINT", hl.dsp.exec_cmd(
 described_bind("CTRL + PRINT", hl.dsp.exec_cmd(
   configDir .. "/scripts/screenshot output"
 ), "Display: Screenshot of display")
+-- Screenshot annotation
+described_bind("SUPER + SHIFT + PRINT", hl.dsp.exec_cmd(
+  configDir .. "/scripts/screenshot region edit"
+), "Display: Annotate region")
+described_bind("SUPER + CTRL + SHIFT + PRINT", hl.dsp.exec_cmd(
+  configDir .. "/scripts/screenshot window edit"
+), "Display: Annotate window")
+described_bind("SUPER + CTRL + PRINT", hl.dsp.exec_cmd(
+  configDir .. "/scripts/screenshot output edit"
+), "Display: Annotate display")
+described_bind("CTRL + SHIFT + PRINT", hl.dsp.exec_cmd(
+  configDir .. "/scripts/screenshot clipboard edit"
+), "Display: Annotate clipboard image")
+
 described_bind("ALT + PRINT", hl.dsp.exec_cmd(
   configDir .. "/scripts/screen-record region"
 ), "Display: Screen record a region")
