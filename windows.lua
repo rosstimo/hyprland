@@ -252,3 +252,15 @@ rule("files", {
   size = { 962, 588 },
 })
 -- END hypr-window-rule-builder: files
+
+
+-- BEGIN hypr-window-rule-builder: mplab-options
+rule("mplab-options", {
+  class = "^MPLAB X IDE v6\\.20$",
+  title = "^Options$",
+}, {
+  float = true,
+  size = { 900, 700 },
+  center = true,
+})
+-- END hypr-window-rule-builder: mplab-options
